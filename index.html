@@ -22,31 +22,35 @@ button{font:inherit;font-size:20px;padding:12px 28px;border-radius:30px;border:1
 </div>
 <script>
 // ===== عدّل هنا =====
-const TOP = "ورد للورده بتاعتي 😘";
+const TOP = "ورد للقطة بتاعتي 😘";
 const BOTTOM = "دايماً ليكي ♥";
 const TAG = "ليكي";
+const LETTERS = "rosebloomloveforyou"; // الحروف اللي الورد معمول منها
 // ====================
 const W=720,H=1280,cv=document.getElementById('c'),g=cv.getContext('2d');
 const rnd=(a,b)=>a+Math.random()*(b-a), clamp=x=>Math.max(0,Math.min(1,x)), ease=x=>(x=clamp(x))*x*(3-2*x);
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const pack=c=>(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0;
+const NJ=9;
 function rose(R){
-  const P=[],dark=[80,0,38],mid=[255,30,130],light=[255,170,212];
-  for(let l=0;l<7;l++){const k=l/6,n=3+(l>>1);
-    for(let p=0;p<n;p++)for(let i=0;i<24;i++)for(let j=0;j<12;j++){
-      const u=i/11.5-1,v=.3+.7*j/11,tip=v*(1-.22*u**4);
-      const a=p*2*Math.PI/n+l*2.4+u*Math.PI/n*1.12;
-      const r=R*(.1+.9*k)*(.45+.55*tip**.8)+R*.09*tip**6;
-      const z=R*(.75*(1-k)*tip+.15*tip**2-.25*k*tip**5+.2*(1-k));
-      const c=(j==11||i==0||i==23)?mix(mid,light,.75):mix(dark,mid,clamp((v-.3)/.65)**1.6);
-      P.push([r*Math.cos(a),r*Math.sin(a),z,pack(c)]);
-    }}
+  const P=[];
+  for(let p=0;p<28;p++){
+    const NI=Math.round(R/7),k=p/27,a0=p*2.39996,span=1.25-.45*k,G=[];
+    for(let j=0;j<=NJ;j++)for(let i=0;i<=NI;i++){
+      const u=i/NI*2-1,v=j/NJ,a=a0+u*span*(.35+.65*Math.sin(v*1.9));
+      const tip=v*(1-.2*u**4)-.035*v**6*Math.cos(u*4.7);
+      const r=R*(.04+(.14+.86*k**1.1)*Math.sin(tip*1.45)+.24*k*k*v**6)*(1+.05*Math.sin(p*5+u*3)*v);
+      const z=R*((.8-.5*k)*tip-.3*k*k*v**5+.2*(1-k)-.12*k+.05*u*u*v);
+      G.push([r*Math.cos(a),r*Math.sin(a),z]);
+    }
+    P.push({G,NI});
+  }
   return P;
 }
-const heads=[[0,250,110,135,0],[-145,190,40,100,3],[145,195,40,100,3.8],[-70,330,10,90,4.6],[80,335,10,90,5.4],[0,130,140,85,6.2],[-190,290,-50,70,7],[190,290,-50,70,7.6]];
+const heads=[[0,250,110,130,0],[-145,190,40,100,3],[145,195,40,100,3.8],[-70,330,10,92,4.6],[80,335,10,92,5.4],[0,130,140,86,6.2],[-190,290,-50,74,7],[190,290,-50,74,7.6]];
 const roses=heads.map(([x,y,z,R,t0])=>{
-  const ty=-.7-(250-y)/600,tx=x/400,cx=Math.cos(ty),sx=Math.sin(ty),cy=Math.cos(tx),sy=Math.sin(tx);
-  return {t0,x,y,z,P:rose(R).map(([a,b,c,col])=>{const b2=cx*b-sx*c,c2=sx*b+cx*c;return [cy*a+sy*c2,b2,-sy*a+cy*c2,col]})};
+  const ty=-.75-(250-y)/600,tx=x/400,cx=Math.cos(ty),sx=Math.sin(ty),cy=Math.cos(tx),sy=Math.sin(tx);
+  return {t0,x,y,z,P:rose(R).map(({G,NI})=>({NI,G:G.map(([a,b,c])=>{const b2=cx*b-sx*c,c2=sx*b+cx*c;return [cy*a+sy*c2,b2,-sy*a+cy*c2]})}))};
 });
 const S=[],add=(x,y,z,c)=>{const f=rnd(.55,1.1);S.push([x+rnd(-2,2),y+rnd(-2,2),z,pack(c.map(v=>Math.min(255,v*f)))])};
 for(const [x,y,z] of heads)for(let i=0;i<300;i++){const t=i/300;add(x*t,-190+(y+165)*t,30+(z-70)*t,[45,125,88])}
@@ -58,10 +62,46 @@ for(const s of[-1,1])for(let i=0;i<500;i++){const u=i/500,a=u*6.283;for(let o=-6
   add(s*105*Math.sin(a/2),-190+36*Math.sin(a)+o*Math.sin(a/2),100,[235,228,235]);
   add(s*95*u+o,-190-185*u,100,[222,212,222])}}
 const petals=Array.from({length:60},()=>[rnd(0,W),rnd(0,H),rnd(0,6.28),Math.random()]);
-
 const off=document.createElement('canvas');off.width=W;off.height=H;
 const o=off.getContext('2d'),img=o.createImageData(W,H),buf=new Uint32Array(img.data.buffer);
 const depth=new Float32Array(W*H),small=document.createElement('canvas');small.width=90;small.height=160;
+const cache={};
+function glyph(ch,level){
+  const key=ch+level;
+  if(!cache[key]){
+    const c=document.createElement('canvas');c.width=c.height=20;const x=c.getContext('2d'),t=level/9;
+    x.font='bold 17px monospace';x.textAlign='center';x.textBaseline='middle';
+    x.fillStyle='rgb('+(t<.7?mix([150,15,70],[255,45,140],t/.7):mix([255,45,140],[255,205,230],(t-.7)/.3)).map(v=>v|0)+')';
+    x.fillText(ch,10,10);cache[key]=c;
+  }
+  return cache[key];
+}
+function drawRoses(t,ca,sa,zoom,focus){
+  const Q=[];
+  for(const r of roses){const q=r.t0?ease((t-r.t0)/1.6):1;if(!q)continue;const s=.25+.75*q;
+    for(const {G,NI} of r.P){
+      let depth=0;
+      const V=G.map(d=>{const x=d[0]*s+r.x,y=d[1]*s+r.y,z=d[2]*s+r.z,rz=-x*sa+z*ca,p=1100/(1100-rz)*zoom;
+        depth+=rz;return [W/2+(x*ca+z*sa)*p,H*.51-(y-focus)*p,p*s]});
+      Q.push([depth/G.length,V,NI]);
+    }
+  }
+  Q.sort((a,b)=>a[0]-b[0]);
+  for(const [,V,NI] of Q){
+    const at=(i,j)=>V[j*(NI+1)+i];
+    g.beginPath();
+    for(let i=0;i<=NI;i++)g.lineTo(...at(i,0).slice(0,2));
+    for(let j=1;j<=NJ;j++)g.lineTo(...at(NI,j).slice(0,2));
+    for(let i=NI-1;i>=0;i--)g.lineTo(...at(i,NJ).slice(0,2));
+    for(let j=NJ-1;j>0;j--)g.lineTo(...at(0,j).slice(0,2));
+    g.fillStyle='rgba(55,0,28,.82)';g.fill();
+    for(let j=1;j<=NJ;j++)for(let i=0;i<=NI;i++){
+      const [x,y,p]=at(i,j),edge=j==NJ||i==0||i==NI,level=edge?9:Math.round(j/NJ*6);
+      const size=(edge?13:12)*Math.min(2.2,p);
+      g.drawImage(glyph(LETTERS[(i+j*7)%LETTERS.length],level),x-size/2,y-size/2,size,size);
+    }
+  }
+}
 let start;
 function frame(now){
   const t=(now-start)/1000,m=ease((t-.5)/2.8),zoom=2.6-1.6*m,focus=250*(1-m),ang=.25*Math.sin(t*.7),ca=Math.cos(ang),sa=Math.sin(ang);
@@ -75,13 +115,12 @@ function frame(now){
   }
   const n=S.length*ease((t-.8)/2.5);
   for(let i=0;i<n;i++){const s=S[(i*7919)%S.length];dot(s[0],s[1],s[2],s[3])}
-  for(const r of roses){const q=r.t0?ease((t-r.t0)/1.6):1;if(!q)continue;const s=.25+.75*q;
-    for(const d of r.P)dot(d[0]*s+r.x,d[1]*s+r.y,d[2]*s+r.z,d[3])}
   o.putImageData(img,0,0);
   g.drawImage(off,0,0);
   small.getContext('2d').drawImage(off,0,0,90,160);
   g.globalCompositeOperation='lighter';g.globalAlpha=.4;g.drawImage(small,0,0,W,H);
   g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  drawRoses(t,ca,sa,zoom,focus);
   g.fillStyle='rgba(255,50,140,.7)';
   for(const [x,y,ph,sp] of petals){g.beginPath();g.ellipse((x+35*Math.sin(t+ph)+W)%W,(y+t*(40+70*sp))%H,4+6*sp,(4+6*sp)*.55*Math.abs(Math.cos(t*2+ph))+1,ph,0,7);g.fill()}
   g.fillStyle='#f0c3dc';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.font='36px system-ui,Tahoma';
