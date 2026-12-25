@@ -1,286 +1,101 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>سؤال مهم جداً... ❤️</title>
-    <!-- خط Cairo الجميل من Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
-    <!-- مكتبة Confetti للاحتفال عند الموافقة -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Cairo', sans-serif;
-            user-select: none;
-        }
-
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
-            overflow: hidden;
-            position: relative;
-        }
-
-        /* قلوب عائمة في الخلفية */
-        .floating-heart {
-            position: absolute;
-            color: rgba(255, 255, 255, 0.4);
-            font-size: 20px;
-            animation: floatUp 6s linear infinite;
-            bottom: -50px;
-            z-index: 1;
-            pointer-events: none;
-        }
-
-        @keyframes floatUp {
-            0% {
-                transform: translateY(0) scale(0.8) rotate(0deg);
-                opacity: 0;
-            }
-            50% {
-                opacity: 0.8;
-            }
-            100% {
-                transform: translateY(-110vh) scale(1.3) rotate(360deg);
-                opacity: 0;
-            }
-        }
-
-        /* البطاقة الزجاجية الرئيسية */
-        .glass-card {
-            position: relative;
-            z-index: 10;
-            background: rgba(255, 255, 255, 0.35);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 2px solid rgba(255, 255, 255, 0.6);
-            border-radius: 30px;
-            padding: 40px 30px;
-            width: 90%;
-            max-width: 420px;
-            text-align: center;
-            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.15);
-            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        @keyframes popIn {
-            0% { transform: scale(0.7); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        .main-image {
-            width: 170px;
-            height: auto;
-            border-radius: 20px;
-            filter: drop-shadow(0 8px 12px rgba(0,0,0,0.1));
-            margin-bottom: 15px;
-            transition: transform 0.3s;
-        }
-
-        .main-image:hover {
-            transform: scale(1.05);
-        }
-
-        h2 {
-            font-size: 1.8rem;
-            font-weight: 900;
-            color: #fff;
-            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-            margin-bottom: 25px;
-        }
-
-        .buttons-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 20px;
-            min-height: 60px;
-        }
-
-        button {
-            padding: 12px 28px;
-            border: none;
-            border-radius: 50px;
-            font-size: 1.15rem;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        /* زر أيوة */
-        #yes-btn {
-            background: linear-gradient(135deg, #ff4b72, #ff2a5f);
-            color: #ffffff;
-            z-index: 5;
-        }
-
-        #yes-btn:hover {
-            transform: scale(1.15);
-            box-shadow: 0 10px 25px rgba(255, 42, 95, 0.4);
-        }
-
-        /* زر لأ الشقي */
-        #no-btn {
-            background-color: #ffffff;
-            color: #ff4b72;
-            white-space: nowrap;
-            transition: transform 0.15s ease-out;
-        }
-
-        #result-container {
-            display: none;
-        }
-
-        .love-subtext {
-            color: #ffffff;
-            font-size: 1.1rem;
-            margin-top: 10px;
-            font-weight: bold;
-            opacity: 0.95;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مفاجأة ❤️</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#06000a;color:#f5cde0;font-family:system-ui,Tahoma,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;object-fit:contain}
+#ask{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#06000a;z-index:2}
+button{font:inherit;font-size:20px;padding:12px 28px;border-radius:30px;border:1px solid #ff6fb0;background:#2a0a1a;color:#fff;cursor:pointer}
+#yes{background:#e0196f}
+#no{transition:transform .15s}
+</style>
 </head>
 <body>
+<canvas id="c" width="720" height="1280"></canvas>
+<div id="ask">
+  <h1>عندي ليكي مفاجأة 🌹<br>تحبي تشوفيها؟</h1>
+  <button id="yes">أيوة طبعاً</button>
+  <button id="no">لأ</button>
+</div>
+<script>
+// ===== عدّل هنا =====
+const TOP = "الورد ده عمره ما هيدبل";
+const BOTTOM = "دايماً ليكي ♥";
+const TAG = "ليكي";
+// ====================
+const W=720,H=1280,cv=document.getElementById('c'),g=cv.getContext('2d');
+const rnd=(a,b)=>a+Math.random()*(b-a), clamp=x=>Math.max(0,Math.min(1,x)), ease=x=>(x=clamp(x))*x*(3-2*x);
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const pack=c=>(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0;
+function rose(R){
+  const P=[],dark=[80,0,38],mid=[255,30,130],light=[255,170,212];
+  for(let l=0;l<7;l++){const k=l/6,n=3+(l>>1);
+    for(let p=0;p<n;p++)for(let i=0;i<24;i++)for(let j=0;j<12;j++){
+      const u=i/11.5-1,v=.3+.7*j/11,tip=v*(1-.22*u**4);
+      const a=p*2*Math.PI/n+l*2.4+u*Math.PI/n*1.12;
+      const r=R*(.1+.9*k)*(.45+.55*tip**.8)+R*.09*tip**6;
+      const z=R*(.75*(1-k)*tip+.15*tip**2-.25*k*tip**5+.2*(1-k));
+      const c=(j==11||i==0||i==23)?mix(mid,light,.75):mix(dark,mid,clamp((v-.3)/.65)**1.6);
+      P.push([r*Math.cos(a),r*Math.sin(a),z,pack(c)]);
+    }}
+  return P;
+}
+const heads=[[0,250,110,135,0],[-145,190,40,100,3],[145,195,40,100,3.8],[-70,330,10,90,4.6],[80,335,10,90,5.4],[0,130,140,85,6.2],[-190,290,-50,70,7],[190,290,-50,70,7.6]];
+const roses=heads.map(([x,y,z,R,t0])=>{
+  const ty=-.7-(250-y)/600,tx=x/400,cx=Math.cos(ty),sx=Math.sin(ty),cy=Math.cos(tx),sy=Math.sin(tx);
+  return {t0,x,y,z,P:rose(R).map(([a,b,c,col])=>{const b2=cx*b-sx*c,c2=sx*b+cx*c;return [cy*a+sy*c2,b2,-sy*a+cy*c2,col]})};
+});
+const S=[],add=(x,y,z,c)=>{const f=rnd(.55,1.1);S.push([x+rnd(-2,2),y+rnd(-2,2),z,pack(c.map(v=>Math.min(255,v*f)))])};
+for(const [x,y,z] of heads)for(let i=0;i<300;i++){const t=i/300;add(x*t,-190+(y+165)*t,30+(z-70)*t,[45,125,88])}
+for(let i=0;i<80;i++){const a=rnd(0,6.28),x=Math.cos(a)*rnd(130,255),y=225+Math.sin(a)*rnd(80,180),z=rnd(-90,-20);
+  for(let j=0;j<70;j++)add(x+rnd(-16,16),y+rnd(-9,9),z,[35,100,72])}
+for(let i=0;i<11000;i++){const t=Math.random(),a=rnd(0,6.28),r=25+255*t**1.3;
+  if(Math.sin(a)>0&&t>.5)continue;add(r*Math.cos(a),-190+340*t,30+r*.4*Math.sin(a),[140,130,140])}
+for(const s of[-1,1])for(let i=0;i<500;i++){const u=i/500,a=u*6.283;for(let o=-6;o<=6;o+=4){
+  add(s*105*Math.sin(a/2),-190+36*Math.sin(a)+o*Math.sin(a/2),100,[235,228,235]);
+  add(s*95*u+o,-190-185*u,100,[222,212,222])}}
+const petals=Array.from({length:60},()=>[rnd(0,W),rnd(0,H),rnd(0,6.28),Math.random()]);
 
-    <audio id="celebration-music" src="https://cdn.pixabay.com/audio/2022/02/14/audio_204179155d.mp3" loop></audio>
-
-    <div class="glass-card">
-        <!-- شاشة السؤال -->
-        <div id="question-container">
-            <img class="main-image" src="https://media.tenor.com/ASK-q0W2d5AAAAi/bear-love.gif" alt="Cute Bear">
-            <h2>بتحبيني؟ 🥺❤️</h2>
-            <div class="buttons-container">
-                <button id="yes-btn">أيوة طبعاً! ✨</button>
-                <button id="no-btn">لأ</button>
-            </div>
-        </div>
-
-        <!-- شاشة النتيجة -->
-        <div id="result-container">
-            <img class="main-image" src="https://media.tenor.com/gUiu1zyxfzYAAAAi/bear-kiss-bear-love.gif" alt="Happy Bears">
-            <h2>كنت متأكد والله! 🥰💍</h2>
-            <p class="love-subtext">ربنا يخليكي ليا وميحرمنيش منك أبداً ❤️</p>
-        </div>
-    </div>
-
-    <script>
-        const yesBtn = document.getElementById('yes-btn');
-        const noBtn = document.getElementById('no-btn');
-        const questionContainer = document.getElementById('question-container');
-        const resultContainer = document.getElementById('result-container');
-        const music = document.getElementById('celebration-music');
-
-        // جمل طريفة تظهر على زر "لأ" في كل مرة يهرب فيها
-        const funnyPhrases = [
-            "لأ؟ فكري تاني! 😂",
-            "مش هتلحقي تدوسي 😜",
-            "سريعة صح؟ 🏃‍♀️",
-            "مفيش مفر خلاص!",
-            "الزرار ده بايظ 🙃",
-            "جربي التاني أسهل 😉",
-            "مستحيل أسمحلك! ✋"
-        ];
-
-        let phraseIndex = 0;
-        let yesScale = 1;
-
-        // وظيفة تحريك زر "لأ"
-        function moveButton() {
-            const btnWidth = noBtn.offsetWidth;
-            const btnHeight = noBtn.offsetHeight;
-            const padding = 20;
-
-            const maxX = window.innerWidth - btnWidth - padding;
-            const maxY = window.innerHeight - btnHeight - padding;
-
-            const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
-            const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
-
-            noBtn.style.position = 'fixed';
-            noBtn.style.left = randomX + 'px';
-            noBtn.style.top = randomY + 'px';
-            noBtn.style.zIndex = '999';
-
-            // تغيير الجملة على الزر
-            noBtn.innerText = funnyPhrases[phraseIndex % funnyPhrases.length];
-            phraseIndex++;
-
-            // تكبير زر "أيوة" تدريجياً ليكون أسهل في الضغط
-            yesScale += 0.08;
-            yesBtn.style.transform = `scale(${yesScale})`;
-        }
-
-        // أحداث الهروب لزر "لأ"
-        noBtn.addEventListener('mouseover', moveButton);
-        noBtn.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            moveButton();
-        });
-
-        // عند الضغط على "أيوة"
-        yesBtn.addEventListener('click', () => {
-            questionContainer.style.display = 'none';
-            resultContainer.style.display = 'block';
-            noBtn.style.display = 'none'; // إخفاء زر "لأ" نهائياً
-            
-            // تشغيل الموسيقى
-            music.play().catch(() => {});
-
-            // إطلاق قصاصات الاحتفال (Confetti)
-            triggerCelebration();
-        });
-
-        // وظيفة الاحتفال بالمفرقعات الملونة
-        function triggerCelebration() {
-            const duration = 3 * 1000;
-            const end = Date.now() + duration;
-
-            (function frame() {
-                confetti({
-                    particleCount: 5,
-                    angle: 60,
-                    spread: 55,
-                    origin: { x: 0 },
-                    colors: ['#ff4b72', '#ffffff', '#ffd1dc']
-                });
-                confetti({
-                    particleCount: 5,
-                    angle: 120,
-                    spread: 55,
-                    origin: { x: 1 },
-                    colors: ['#ff4b72', '#ffffff', '#ffd1dc']
-                });
-
-                if (Date.now() < end) {
-                    requestAnimationFrame(frame);
-                }
-            }());
-        }
-
-        // توليد قلوب عائمة تلقائياً في الخلفية
-        function createHeart() {
-            const heart = document.createElement('div');
-            heart.classList.add('floating-heart');
-            heart.innerHTML = '❤️';
-            heart.style.left = Math.random() * 100 + 'vw';
-            heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
-            heart.style.fontSize = (Math.random() * 18 + 14) + 'px';
-            document.body.appendChild(heart);
-
-            setTimeout(() => {
-                heart.remove();
-            }, 7000);
-        }
-
-        setInterval(createHeart, 450);
-    </script>
+const off=document.createElement('canvas');off.width=W;off.height=H;
+const o=off.getContext('2d'),img=o.createImageData(W,H),buf=new Uint32Array(img.data.buffer);
+const depth=new Float32Array(W*H),small=document.createElement('canvas');small.width=90;small.height=160;
+let start;
+function frame(now){
+  const t=(now-start)/1000,m=ease((t-.5)/2.8),zoom=2.6-1.6*m,focus=250*(1-m),ang=.25*Math.sin(t*.7),ca=Math.cos(ang),sa=Math.sin(ang);
+  buf.fill(pack([6,0,4]));depth.fill(-1e9);
+  const size=zoom>1.7?3:2;
+  function dot(x,y,z,col){
+    const rz=-x*sa+z*ca,p=1100/(1100-rz)*zoom;
+    const X=(W/2+(x*ca+z*sa)*p)|0,Y=(H*.51-(y-focus)*p)|0;
+    if(X<0||Y<0||X>=W-3||Y>=H-3)return;
+    for(let i=0;i<size;i++)for(let j=0;j<size;j++){const k=(Y+j)*W+X+i;if(rz>depth[k]){depth[k]=rz;buf[k]=col}}
+  }
+  const n=S.length*ease((t-.8)/2.5);
+  for(let i=0;i<n;i++){const s=S[(i*7919)%S.length];dot(s[0],s[1],s[2],s[3])}
+  for(const r of roses){const q=r.t0?ease((t-r.t0)/1.6):1;if(!q)continue;const s=.25+.75*q;
+    for(const d of r.P)dot(d[0]*s+r.x,d[1]*s+r.y,d[2]*s+r.z,d[3])}
+  o.putImageData(img,0,0);
+  g.drawImage(off,0,0);
+  small.getContext('2d').drawImage(off,0,0,90,160);
+  g.globalCompositeOperation='lighter';g.globalAlpha=.4;g.drawImage(small,0,0,W,H);
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  g.fillStyle='rgba(255,50,140,.7)';
+  for(const [x,y,ph,sp] of petals){g.beginPath();g.ellipse((x+35*Math.sin(t+ph)+W)%W,(y+t*(40+70*sp))%H,4+6*sp,(4+6*sp)*.55*Math.abs(Math.cos(t*2+ph))+1,ph,0,7);g.fill()}
+  g.fillStyle='#f0c3dc';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.font='36px system-ui,Tahoma';
+  if(t>3)g.fillText([...TOP].slice(0,(t-3)*12|0).join(''),W/2,130);
+  if(t>9)g.fillText([...BOTTOM].slice(0,(t-9)*10|0).join(''),W/2,H-150);
+  if(t>3.2){g.save();g.translate(W/2+160,H*.51+245);g.rotate(-.24+.05*Math.sin(t*2));
+    g.fillStyle='#19081a';g.strokeStyle='#e1bed2';g.lineWidth=2;g.fillRect(-80,-30,160,60);g.strokeRect(-80,-30,160,60);
+    g.fillStyle='#f5cde0';g.font='28px system-ui,Tahoma';g.fillText(TAG,0,0);g.restore()}
+  requestAnimationFrame(frame);
+}
+const no=document.getElementById('no');
+const run=()=>no.style.transform=`translate(${rnd(-120,120)}px,${rnd(-160,100)}px)`;
+no.onpointerenter=run;no.onclick=run;
+document.getElementById('yes').onclick=()=>{document.getElementById('ask').remove();start=performance.now();requestAnimationFrame(frame)};
+</script>
 </body>
 </html>
